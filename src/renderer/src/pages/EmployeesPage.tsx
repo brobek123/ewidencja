@@ -160,7 +160,9 @@ export function EmployeesPage(): JSX.Element {
               type="number"
               min={0}
               step={0.5}
-              value={form.hourlyRate}
+              placeholder="0"
+              value={form.hourlyRate || ''}
+              onFocus={(e) => e.target.select()}
               onChange={(e) => setForm({ ...form, hourlyRate: Number(e.target.value) })}
             />
           </div>

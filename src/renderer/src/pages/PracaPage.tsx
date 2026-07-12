@@ -12,6 +12,7 @@ export function PracaPage(): JSX.Element {
   const [year, setYear] = useState(now.getFullYear())
   const [month0, setMonth0] = useState(now.getMonth())
   const [employeeId, setEmployeeId] = useState<number | 'all'>('all')
+  const [sortBy, setSortBy] = useState<'date' | 'name'>('date')
   const [rows, setRows] = useState<WorkEntryComputed[]>([])
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<WorkEntry | null>(null)
@@ -27,12 +28,27 @@ export function PracaPage(): JSX.Element {
       to,
       employeeId: employeeId === 'all' ? null : employeeId
     })
-    setRows([...data].sort((a, b) => b.workDate.localeCompare(a.workDate) || b.id - a.id))
+    setRows(data)
   }, [from, to, employeeId])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  const sortedRows = useMemo(() => {
+    const copy = [...rows]
+    if (sortBy === 'name') {
+      copy.sort(
+        (a, b) =>
+          a.employeeName.localeCompare(b.employeeName, 'pl', { sensitivity: 'base' }) ||
+          b.workDate.localeCompare(a.workDate) ||
+          b.id - a.id
+      )
+    } else {
+      copy.sort((a, b) => b.workDate.localeCompare(a.workDate) || b.id - a.id)
+    }
+    return copy
+  }, [rows, sortBy])
 
   const total = useMemo(() => {
     const gross = rows.reduce((s, r) => s + r.gross, 0)
@@ -94,6 +110,36 @@ export function PracaPage(): JSX.Element {
             </option>
           ))}
         </select>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-sm font-medium text-slate-500">Sortuj:</span>
+          <div className="flex overflow-hidden rounded-lg border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setSortBy('date')}
+              className={
+                'px-4 py-2 text-base font-medium transition-all ' +
+                (sortBy === 'date'
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50')
+              }
+            >
+              Datami
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortBy('name')}
+              className={
+                'px-4 py-2 text-base font-medium transition-all ' +
+                (sortBy === 'name'
+                  ? 'bg-brand-600 text-white'
+                  : 'bg-white text-slate-600 hover:bg-slate-50')
+              }
+            >
+              Alfabetycznie
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="card overflow-hidden">
@@ -119,7 +165,7 @@ export function PracaPage(): JSX.Element {
                   </td>
                 </tr>
               )}
-              {rows.map((r) => (
+              {sortedRows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50">
                   <td className="td !text-base whitespace-nowrap font-medium">{datePL(r.workDate)}</td>
                   <td className="td !text-base">{r.employeeName}</td>

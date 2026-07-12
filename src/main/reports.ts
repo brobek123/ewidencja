@@ -15,6 +15,10 @@ export function computeEntries(range: RangeQuery): WorkEntryComputed[] {
     listEmployees().map((e) => [e.id, `${e.firstName} ${e.lastName}`.trim()])
   )
   let entries = listEntriesByRange(range.from, range.to, range.employeeId ?? undefined)
+  if (range.employeeIds && range.employeeIds.length > 0) {
+    const allowed = new Set(range.employeeIds)
+    entries = entries.filter((e) => allowed.has(e.employeeId))
+  }
   if (range.location) {
     entries = entries.filter((e) => e.location === range.location)
   }

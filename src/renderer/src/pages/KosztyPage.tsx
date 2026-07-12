@@ -7,6 +7,27 @@ import type { ReportResult } from '@shared/types'
 
 type Granularity = 'day' | 'week' | 'month' | 'custom'
 
+const SELECTED_KEY = 'koszty.selectedEmployees'
+
+function readSavedSelection(): number[] | null {
+  try {
+    const raw = localStorage.getItem(SELECTED_KEY)
+    if (!raw) return null
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.map(Number) : null
+  } catch {
+    return null
+  }
+}
+
+function writeSavedSelection(ids: number[]): void {
+  try {
+    localStorage.setItem(SELECTED_KEY, JSON.stringify(ids))
+  } catch {
+    // ignore
+  }
+}
+
 export function KosztyPage(): JSX.Element {
   const { employees, toast } = useApp()
   const now = new Date()
@@ -14,12 +35,21 @@ export function KosztyPage(): JSX.Element {
   const [refDate, setRefDate] = useState(now.toISOString().slice(0, 10))
   const [customFrom, setCustomFrom] = useState(monthRange(now.getFullYear(), now.getMonth()).from)
   const [customTo, setCustomTo] = useState(monthRange(now.getFullYear(), now.getMonth()).to)
-  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [selected, setSelected] = useState<Set<number>>(() => new Set(readSavedSelection() ?? []))
   const [report, setReport] = useState<ReportResult | null>(null)
 
   useEffect(() => {
-    setSelected(new Set(employees.map((e) => e.id)))
+    if (employees.length === 0) return
+    const ids = new Set(employees.map((e) => e.id))
+    const saved = readSavedSelection()
+    const next = saved === null ? [...ids] : saved.filter((id) => ids.has(id))
+    setSelected(new Set(next))
   }, [employees])
+
+  function updateSelected(next: Set<number>): void {
+    setSelected(next)
+    writeSavedSelection([...next])
+  }
 
   const range = useMemo(() => {
     if (granularity === 'custom') return { from: customFrom, to: customTo }
@@ -39,12 +69,10 @@ export function KosztyPage(): JSX.Element {
   }, [load])
 
   function toggle(id: number): void {
-    setSelected((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    const next = new Set(selected)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    updateSelected(next)
   }
 
   const selectedRows = useMemo(
@@ -66,8 +94,12 @@ export function KosztyPage(): JSX.Element {
   }, [selectedRows])
 
   async function doExport(kind: 'xlsx' | 'pdf'): Promise<void> {
+    if (selected.size === 0) {
+      toast('Zaznacz przynajmniej jednego pracownika', 'error')
+      return
+    }
     try {
-      const q = { from: range.from, to: range.to }
+      const q = { from: range.from, to: range.to, employeeIds: [...selected] }
       const res = kind === 'xlsx' ? await window.api.exportXlsx(q) : await window.api.exportPdf(q)
       if (res.ok) toast(`Zapisano plik: ${res.path}`)
       else if (!res.canceled) toast('Nie udało się zapisać pliku', 'error')
@@ -153,7 +185,7 @@ export function KosztyPage(): JSX.Element {
             <button
               className="text-sm text-brand-600 hover:underline"
               onClick={() =>
-                setSelected(allSelected ? new Set() : new Set(employees.map((e) => e.id)))
+                updateSelected(allSelected ? new Set() : new Set(employees.map((e) => e.id)))
               }
             >
               {allSelected ? 'Odznacz wszystkich' : 'Zaznacz wszystkich'}
@@ -249,6 +281,9 @@ export function KosztyPage(): JSX.Element {
                     Kwota
                   </th>
                   <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-slate-500">
+                    Zaliczka
+                  </th>
+                  <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-slate-500">
                     Do wypłaty
                   </th>
                 </tr>
@@ -256,7 +291,7 @@ export function KosztyPage(): JSX.Element {
               <tbody>
                 {selectedRows.length === 0 && (
                   <tr>
-                    <td className="td !text-base text-slate-400" colSpan={4}>
+                    <td className="td !text-base text-slate-400" colSpan={5}>
                       Brak danych dla wybranych pracowników w tym okresie.
                     </td>
                   </tr>
@@ -268,6 +303,9 @@ export function KosztyPage(): JSX.Element {
                     <td className="td !text-base text-right font-semibold text-brand-700">
                       {eur(e.gross)}
                     </td>
+                    <td className="td !text-base text-right text-amber-600">
+                      {e.advance > 0 ? eur(e.advance) : '—'}
+                    </td>
                     <td className="td !text-base text-right">{eur(e.toPay)}</td>
                   </tr>
                 ))}
@@ -275,7 +313,7 @@ export function KosztyPage(): JSX.Element {
             </table>
           </div>
           <p className="mt-2 text-xs text-slate-400">
-            Eksport obejmuje wszystkich pracowników z wybranego okresu.
+            Eksport (Excel / PDF) obejmuje tylko zaznaczonych pracowników z wybranego okresu.
           </p>
         </div>
       </div>

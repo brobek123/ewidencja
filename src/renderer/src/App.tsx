@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { AppProvider, useApp } from './store'
 import { PracaPage } from './pages/PracaPage'
 import { KosztyPage } from './pages/KosztyPage'
+import { MiejscaPage } from './pages/MiejscaPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 
-type Page = 'praca' | 'koszty' | 'pracownicy'
+type Page = 'praca' | 'koszty' | 'miejsca' | 'pracownicy'
 
 const NAV: { id: Page; label: string; icon: string }[] = [
   { id: 'praca', label: 'Praca', icon: '🗓️' },
   { id: 'koszty', label: 'Ile wydałem', icon: '💶' },
+  { id: 'miejsca', label: 'Miejsca', icon: '📍' },
   { id: 'pracownicy', label: 'Pracownicy', icon: '👷' }
 ]
 
@@ -52,6 +54,7 @@ function Shell(): JSX.Element {
           <div key={page} className="animate-fade-in-up mx-auto max-w-[1200px] p-8">
             {page === 'praca' && <PracaPage />}
             {page === 'koszty' && <KosztyPage />}
+            {page === 'miejsca' && <MiejscaPage />}
             {page === 'pracownicy' && <EmployeesPage />}
           </div>
         )}

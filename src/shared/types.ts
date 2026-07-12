@@ -39,6 +39,7 @@ export interface RangeQuery {
   from: string
   to: string
   employeeId?: number | null
+  employeeIds?: number[] | null
   location?: string | null
 }
 

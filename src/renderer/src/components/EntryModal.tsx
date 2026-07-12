@@ -233,7 +233,9 @@ export function EntryModal({
             type="number"
             min={0}
             step={0.5}
-            value={form.hours}
+            placeholder="0"
+            value={form.hours || ''}
+            onFocus={(e) => e.target.select()}
             onChange={(e) => setForm({ ...form, hours: Number(e.target.value) })}
           />
         </div>
@@ -246,7 +248,9 @@ export function EntryModal({
               type="number"
               min={0}
               step={0.5}
-              value={form.hourlyRate}
+              placeholder="0"
+              value={form.hourlyRate || ''}
+              onFocus={(e) => e.target.select()}
               onChange={(e) => setForm({ ...form, hourlyRate: Number(e.target.value) })}
             />
           </div>
@@ -258,7 +262,9 @@ export function EntryModal({
                 type="number"
                 min={0}
                 step={1}
-                value={form.advance}
+                placeholder="0"
+                value={form.advance || ''}
+                onFocus={(e) => e.target.select()}
                 onChange={(e) => setForm({ ...form, advance: Number(e.target.value) })}
               />
             </div>
