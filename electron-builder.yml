@@ -1,0 +1,43 @@
+appId: com.ewidencjapracy.app
+productName: Ewidencja Czasu Pracy
+directories:
+  buildResources: build
+  output: release
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintrc,.prettierrc,tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{postcss.config.js,tailwind.config.js}'
+extraResources:
+  - from: node_modules/sql.js/dist/sql-wasm.wasm
+    to: sql-wasm.wasm
+  - from: build/icon.png
+    to: icon.png
+asarUnpack:
+  - resources/**
+win:
+  icon: build/icon.ico
+  artifactName: ${productName}-Setup.${ext}
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Ewidencja Czasu Pracy
+mac:
+  icon: build/icon.png
+  category: public.app-category.business
+  artifactName: ${productName}-${arch}.${ext}
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+dmg:
+  title: Ewidencja Czasu Pracy

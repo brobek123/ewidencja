@@ -1,0 +1,48 @@
+name: Build instalatorów
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact: instalator-windows
+          - os: macos-latest
+            script: dist:mac
+            artifact: instalator-macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Zainstaluj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Zainstaluj zależności
+        run: npm install
+
+      - name: Zbuduj instalator
+        run: npm run ${{ matrix.script }}
+        env:
+          # Nie podpisujemy kodu certyfikatem (brak certyfikatu) - buduj bez podpisu.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wyślij gotowe pliki
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            release/*.exe
+            release/*.dmg
+          if-no-files-found: ignore
