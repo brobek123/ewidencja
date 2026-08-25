@@ -42,7 +42,9 @@ jobs:
         env:
           # Nie podpisujemy kodu certyfikatem (brak certyfikatu) - buduj bez podpisu.
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Bez tokenu electron-builder nie publikuje Release samodzielnie -
+          # robi to ponizszy krok, inaczej pliki trafialy na strone dwa razy.
+          GH_TOKEN: ''
 
       - name: Wyślij gotowe pliki
         uses: actions/upload-artifact@v4
