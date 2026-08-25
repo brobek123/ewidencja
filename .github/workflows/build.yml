@@ -37,14 +37,13 @@ jobs:
       - name: Zainstaluj zależności
         run: npm install
 
+      # --publish never: na CI electron-builder domyslnie sam wysyla pliki do Release.
+      # Publikacja to zadanie ostatniego kroku, inaczej kazdy plik trafia tam dwa razy.
       - name: Zbuduj instalator
-        run: npm run ${{ matrix.script }}
+        run: npm run ${{ matrix.script }} -- --publish never
         env:
           # Nie podpisujemy kodu certyfikatem (brak certyfikatu) - buduj bez podpisu.
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          # Bez tokenu electron-builder nie publikuje Release samodzielnie -
-          # robi to ponizszy krok, inaczej pliki trafialy na strone dwa razy.
-          GH_TOKEN: ''
 
       - name: Wyślij gotowe pliki
         uses: actions/upload-artifact@v4
