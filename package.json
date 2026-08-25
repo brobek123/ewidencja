@@ -1,6 +1,6 @@
 {
   "name": "ewidencja-pracy",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Ewidencja czasu pracy i kosztow pracownikow budowlanych (EUR)",
   "main": "./out/main/index.js",
   "author": "Ewidencja Czasu Pracy",

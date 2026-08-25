@@ -18,7 +18,8 @@ asarUnpack:
   - resources/**
 win:
   icon: build/icon.ico
-  artifactName: ${productName}-Setup.${ext}
+  # Myslniki zamiast spacji - inaczej GitHub zamienia spacje na kropki w nazwie pliku
+  artifactName: Ewidencja-Czasu-Pracy-Setup.${ext}
   target:
     - target: nsis
       arch:
@@ -33,7 +34,7 @@ nsis:
 mac:
   icon: build/icon.png
   category: public.app-category.business
-  artifactName: ${productName}-${arch}.${ext}
+  artifactName: Ewidencja-Czasu-Pracy-${arch}.${ext}
   target:
     - target: dmg
       arch:
