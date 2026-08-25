@@ -11,6 +11,9 @@ on:
 
 jobs:
   build:
+    permissions:
+      # potrzebne, aby workflow mogl opublikowac Release z instalatorami
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -49,3 +52,25 @@ jobs:
             release/*.exe
             release/*.dmg
           if-no-files-found: ignore
+
+      # Po wypchnieciu tagu (np. v1.4.0) publikujemy Release ze stalymi linkami
+      # do pobrania - klient nie potrzebuje wtedy konta na GitHubie.
+      - name: Opublikuj instalatory w Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Ewidencja Czasu Pracy ${{ github.ref_name }}
+          body: |
+            Instalatory programu Ewidencja Czasu Pracy.
+
+            - Windows: plik `.exe` - uruchom i zainstaluj.
+            - macOS (nowe Maki z procesorem Apple): plik `-arm64.dmg`.
+            - macOS (starsze Maki z procesorem Intel): plik `-x64.dmg`.
+
+            Programy nie sa podpisane certyfikatem, wiec przy pierwszym uruchomieniu
+            Windows pokaze SmartScreen ("Wiecej informacji" - "Uruchom mimo to"),
+            a na macOS nalezy kliknac aplikacje prawym przyciskiem i wybrac "Otworz".
+          files: |
+            release/*.exe
+            release/*.dmg
+          fail_on_unmatched_files: false
