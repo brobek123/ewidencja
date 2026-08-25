@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer } from 'electron'
 import type {
   Employee,
   EmployeeInput,
+  Project,
+  ProjectInput,
   WorkEntry,
   WorkEntryInput,
   RangeQuery,
@@ -19,6 +21,14 @@ const api = {
     update: (id: number, input: EmployeeInput): Promise<Employee> =>
       ipcRenderer.invoke('employees:update', id, input),
     remove: (id: number): Promise<void> => ipcRenderer.invoke('employees:delete', id)
+  },
+  projects: {
+    list: (): Promise<Project[]> => ipcRenderer.invoke('projects:list'),
+    create: (input: ProjectInput): Promise<Project> =>
+      ipcRenderer.invoke('projects:create', input),
+    update: (id: number, input: ProjectInput): Promise<Project> =>
+      ipcRenderer.invoke('projects:update', id, input),
+    remove: (id: number): Promise<void> => ipcRenderer.invoke('projects:delete', id)
   },
   entries: {
     listRange: (from: string, to: string, employeeId?: number | null): Promise<WorkEntry[]> =>

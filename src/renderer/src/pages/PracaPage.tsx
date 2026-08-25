@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useApp } from '../store'
 import { EntryModal } from '../components/EntryModal'
 import { Confirm } from '../components/Modal'
-import { eur, hours as fmtHours, datePL } from '../lib/format'
+import { eur, hours as fmtHours, datePL, plural } from '../lib/format'
 import { MONTHS_PL, daysInMonth, shiftMonth } from '../lib/dates'
 import type { WorkEntry, WorkEntryComputed } from '@shared/types'
 
@@ -53,7 +53,9 @@ export function PracaPage(): JSX.Element {
   const total = useMemo(() => {
     const gross = rows.reduce((s, r) => s + r.gross, 0)
     const hrs = rows.reduce((s, r) => s + r.hours, 0)
-    return { gross, hrs }
+    const lodging = rows.reduce((s, r) => s + r.lodging, 0)
+    const advance = rows.reduce((s, r) => s + r.advance, 0)
+    return { gross, hrs, lodging, advance }
   }, [rows])
 
   function move(delta: number): void {
@@ -144,7 +146,7 @@ export function PracaPage(): JSX.Element {
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px]">
+          <table className="w-full min-w-[920px]">
             <thead>
               <tr className="bg-brand-700">
                 <th className="th !text-sm">Data</th>
@@ -152,15 +154,17 @@ export function PracaPage(): JSX.Element {
                 <th className="th !text-sm text-right">Godziny</th>
                 <th className="th !text-sm text-right">Stawka</th>
                 <th className="th !text-sm text-right">Kwota</th>
+                <th className="th !text-sm text-right">Zaliczka</th>
+                <th className="th !text-sm text-right">Nocleg</th>
                 <th className="th !text-sm">Kierowca</th>
-                <th className="th !text-sm">Miejsce</th>
+                <th className="th !text-sm">Projekt / miejsce</th>
                 <th className="th !text-sm text-right">Akcje</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td className="td !text-base text-slate-400" colSpan={8}>
+                  <td className="td !text-base text-slate-400" colSpan={10}>
                     Brak wpisów w tym miesiącu. Kliknij „+ Dodaj pracę”.
                   </td>
                 </tr>
@@ -174,8 +178,14 @@ export function PracaPage(): JSX.Element {
                   <td className="td !text-base text-right font-semibold text-brand-700">
                     {eur(r.gross)}
                   </td>
+                  <td className="td !text-base text-right text-amber-600">
+                    {r.advance > 0 ? eur(r.advance) : '—'}
+                  </td>
+                  <td className="td !text-base text-right text-sky-700">
+                    {r.lodging > 0 ? eur(r.lodging) : '—'}
+                  </td>
                   <td className="td !text-base">{r.isDriver ? 'Tak' : 'Nie'}</td>
-                  <td className="td !text-base">{r.location}</td>
+                  <td className="td !text-base">{r.projectName || r.location}</td>
                   <td className="td whitespace-nowrap text-right">
                     <button
                       className="btn-ghost !py-1 !text-base"
@@ -200,11 +210,17 @@ export function PracaPage(): JSX.Element {
               <tfoot>
                 <tr className="bg-slate-100 font-semibold">
                   <td className="td !text-base" colSpan={2}>
-                    Razem ({rows.length} wpisów)
+                    Razem ({plural(rows.length, 'wpis', 'wpisy', 'wpisów')})
                   </td>
                   <td className="td !text-base text-right">{fmtHours(total.hrs)}</td>
                   <td className="td"></td>
                   <td className="td !text-base text-right text-brand-700">{eur(total.gross)}</td>
+                  <td className="td !text-base text-right text-amber-600">
+                    {total.advance > 0 ? eur(total.advance) : '—'}
+                  </td>
+                  <td className="td !text-base text-right text-sky-700">
+                    {total.lodging > 0 ? eur(total.lodging) : '—'}
+                  </td>
                   <td className="td" colSpan={3}></td>
                 </tr>
               </tfoot>

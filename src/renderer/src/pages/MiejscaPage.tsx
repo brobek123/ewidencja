@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { eur, hours as fmtHours, datePL } from '../lib/format'
+import { eur, hours as fmtHours, datePL, plural } from '../lib/format'
 import { dayRange, weekRange, monthRange } from '../lib/dates'
 import { parseISO } from 'date-fns'
 import type { WorkEntryComputed } from '@shared/types'
@@ -11,12 +11,14 @@ interface EmpAgg {
   employeeName: string
   hours: number
   gross: number
+  lodging: number
 }
 
 interface LocAgg {
   location: string
   hours: number
   gross: number
+  lodging: number
   employees: EmpAgg[]
 }
 
@@ -48,26 +50,34 @@ export function MiejscaPage(): JSX.Element {
   const locations = useMemo<LocAgg[]>(() => {
     const locMap = new Map<string, LocAgg>()
     for (const r of rows) {
-      const key = r.location?.trim() || '(brak miejsca)'
-      const loc = locMap.get(key) ?? { location: key, hours: 0, gross: 0, employees: [] }
+      const key = (r.projectName || r.location)?.trim() || '(brak miejsca)'
+      const loc = locMap.get(key) ?? { location: key, hours: 0, gross: 0, lodging: 0, employees: [] }
       loc.hours += r.hours
       loc.gross += r.gross
+      loc.lodging += r.lodging
       let emp = loc.employees.find((e) => e.employeeId === r.employeeId)
       if (!emp) {
-        emp = { employeeId: r.employeeId, employeeName: r.employeeName, hours: 0, gross: 0 }
+        emp = {
+          employeeId: r.employeeId,
+          employeeName: r.employeeName,
+          hours: 0,
+          gross: 0,
+          lodging: 0
+        }
         loc.employees.push(emp)
       }
       emp.hours += r.hours
       emp.gross += r.gross
+      emp.lodging += r.lodging
       locMap.set(key, loc)
     }
     const list = [...locMap.values()]
-    list.forEach((l) => l.employees.sort((a, b) => b.gross - a.gross))
-    return list.sort((a, b) => b.gross - a.gross)
+    list.forEach((l) => l.employees.sort((a, b) => b.gross + b.lodging - (a.gross + a.lodging)))
+    return list.sort((a, b) => b.gross + b.lodging - (a.gross + a.lodging))
   }, [rows])
 
   const grandTotal = useMemo(
-    () => locations.reduce((s, l) => s + l.gross, 0),
+    () => locations.reduce((s, l) => s + l.gross + l.lodging, 0),
     [locations]
   )
 
@@ -141,8 +151,7 @@ export function MiejscaPage(): JSX.Element {
 
       <div className="mb-5 rounded-2xl bg-brand-600 p-6 text-white shadow">
         <div className="text-sm uppercase tracking-wide text-brand-100">
-          Razem wydane ({locations.length}{' '}
-          {locations.length === 1 ? 'miejsce' : 'miejsc'})
+          Razem wydane ({plural(locations.length, 'miejsce', 'miejsca', 'miejsc')})
         </div>
         <div key={grandTotal} className="animate-pop-in mt-1 text-5xl font-extrabold">
           {eur(grandTotal)}
@@ -163,10 +172,11 @@ export function MiejscaPage(): JSX.Element {
                   {loc.location}
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-extrabold">{eur(loc.gross)}</div>
+                  <div className="text-2xl font-extrabold">{eur(loc.gross + loc.lodging)}</div>
                   <div className="text-xs text-brand-100">
-                    {fmtHours(loc.hours)} godz. · {loc.employees.length}{' '}
-                    {loc.employees.length === 1 ? 'pracownik' : 'pracowników'}
+                    {fmtHours(loc.hours)} godz. ·{' '}
+                    {plural(loc.employees.length, 'pracownik', 'pracowników', 'pracowników')}
+                    {loc.lodging > 0 ? ` · w tym noclegi ${eur(loc.lodging)}` : ''}
                   </div>
                 </div>
               </div>
@@ -180,6 +190,9 @@ export function MiejscaPage(): JSX.Element {
                       Godziny
                     </th>
                     <th className="px-5 py-2 text-right text-xs font-semibold uppercase text-slate-500">
+                      Noclegi
+                    </th>
+                    <th className="px-5 py-2 text-right text-xs font-semibold uppercase text-slate-500">
                       Wydane
                     </th>
                   </tr>
@@ -189,8 +202,11 @@ export function MiejscaPage(): JSX.Element {
                     <tr key={e.employeeId} className="hover:bg-slate-50">
                       <td className="td !text-base font-medium">{e.employeeName}</td>
                       <td className="td !text-base text-right">{fmtHours(e.hours)}</td>
+                      <td className="td !text-base text-right text-sky-700">
+                        {e.lodging > 0 ? eur(e.lodging) : '—'}
+                      </td>
                       <td className="td !text-base text-right font-semibold text-brand-700">
-                        {eur(e.gross)}
+                        {eur(e.gross + e.lodging)}
                       </td>
                     </tr>
                   ))}
@@ -199,7 +215,12 @@ export function MiejscaPage(): JSX.Element {
                   <tr className="bg-slate-50 font-semibold">
                     <td className="td !text-base">Razem – {loc.location}</td>
                     <td className="td !text-base text-right">{fmtHours(loc.hours)}</td>
-                    <td className="td !text-base text-right text-brand-700">{eur(loc.gross)}</td>
+                    <td className="td !text-base text-right text-sky-700">
+                      {loc.lodging > 0 ? eur(loc.lodging) : '—'}
+                    </td>
+                    <td className="td !text-base text-right text-brand-700">
+                      {eur(loc.gross + loc.lodging)}
+                    </td>
                   </tr>
                 </tfoot>
               </table>

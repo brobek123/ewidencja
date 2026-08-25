@@ -23,9 +23,12 @@ export function datePL(iso: string): string {
   return `${d}.${m}.${y}`
 }
 
-export function minutesToHM(min: number): string {
-  const h = Math.floor((min || 0) / 60)
-  const m = (min || 0) % 60
-  if (h === 0) return `${m} min`
-  return `${h} h ${m} min`
+/** Polska odmiana rzeczownika: 1 wpis, 2 wpisy, 5 wpisow. */
+export function plural(count: number, one: string, few: string, many: string): string {
+  const n = Math.abs(count)
+  if (n === 1) return `${count} ${one}`
+  const last = n % 10
+  const last2 = n % 100
+  if (last >= 2 && last <= 4 && !(last2 >= 12 && last2 <= 14)) return `${count} ${few}`
+  return `${count} ${many}`
 }

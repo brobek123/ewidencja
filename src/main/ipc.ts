@@ -4,6 +4,7 @@ import { buildReport, computeEntries } from './reports'
 import { exportXlsx, exportPdf, saveBinaryFile } from './export'
 import type {
   EmployeeInput,
+  ProjectInput,
   WorkEntryInput,
   RangeQuery,
   Settings
@@ -16,6 +17,13 @@ export function registerIpc(): void {
     db.updateEmployee(id, input)
   )
   ipcMain.handle('employees:delete', (_e, id: number) => db.deleteEmployee(id))
+
+  ipcMain.handle('projects:list', () => db.listProjects())
+  ipcMain.handle('projects:create', (_e, input: ProjectInput) => db.createProject(input))
+  ipcMain.handle('projects:update', (_e, id: number, input: ProjectInput) =>
+    db.updateProject(id, input)
+  )
+  ipcMain.handle('projects:delete', (_e, id: number) => db.deleteProject(id))
 
   ipcMain.handle('entries:listRange', (_e, from: string, to: string, employeeId?: number | null) =>
     db.listEntriesByRange(from, to, employeeId)

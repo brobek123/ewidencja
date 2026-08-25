@@ -6,6 +6,8 @@ import initSqlJs, { type Database, type SqlValue } from 'sql.js'
 import type {
   Employee,
   EmployeeInput,
+  Project,
+  ProjectInput,
   WorkEntry,
   WorkEntryInput,
   Settings
@@ -68,6 +70,14 @@ function migrate(): void {
       note TEXT NOT NULL DEFAULT '',
       FOREIGN KEY (employeeId) REFERENCES employees(id) ON DELETE CASCADE
     );
+    CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      clientRate REAL NOT NULL DEFAULT 0,
+      active INTEGER NOT NULL DEFAULT 1,
+      note TEXT NOT NULL DEFAULT '',
+      createdAt TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -75,8 +85,56 @@ function migrate(): void {
     CREATE INDEX IF NOT EXISTS idx_entries_date ON work_entries(workDate);
     CREATE INDEX IF NOT EXISTS idx_entries_emp ON work_entries(employeeId);
   `)
-  // Migracja starszych baz: dodaj kolumn\u0119 hours, je\u015bli brak
+  // Migracje starszych baz: kolumny dodane w nowszych wersjach programu
   ensureColumn('work_entries', 'hours', 'REAL NOT NULL DEFAULT 0')
+  ensureColumn('work_entries', 'projectId', 'INTEGER NOT NULL DEFAULT 0')
+  ensureColumn('work_entries', 'lodging', 'REAL NOT NULL DEFAULT 0')
+  ensureColumn('employees', 'lodgingRate', 'REAL NOT NULL DEFAULT 0')
+  linkExistingLocationsToProjects()
+}
+
+function readFlag(key: string): string | null {
+  const rows = query<Record<string, unknown>>('SELECT value FROM settings WHERE key = ?', [key])
+  return rows.length > 0 ? String(rows[0].value) : null
+}
+
+function writeFlag(key: string, value: string): void {
+  db.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=?', [
+    key,
+    value,
+    value
+  ])
+}
+
+/**
+ * Starsze wpisy mialy tylko tekstowe "miejsce pracy". Zamieniamy kazde
+ * unikalne miejsce na projekt (stawka klienta 0 do uzupelnienia) i wiazemy wpisy.
+ * Uruchamiane tylko raz - inaczej usuniety projekt wracalby przy kazdym starcie.
+ */
+function linkExistingLocationsToProjects(): void {
+  if (readFlag('locationsMigrated') === 'true') return
+  const locations = query<Record<string, unknown>>(
+    "SELECT DISTINCT location FROM work_entries WHERE location <> '' AND projectId = 0"
+  )
+  for (const row of locations) {
+    const name = String(row.location)
+    const existing = query<Record<string, unknown>>('SELECT id FROM projects WHERE name = ?', [name])
+    let projectId: number
+    if (existing.length > 0) {
+      projectId = Number(existing[0].id)
+    } else {
+      db.run(
+        `INSERT INTO projects (name, clientRate, active, note, createdAt) VALUES (?, 0, 1, '', ?)`,
+        [name, new Date().toISOString()]
+      )
+      projectId = lastInsertId()
+    }
+    db.run('UPDATE work_entries SET projectId = ? WHERE location = ? AND projectId = 0', [
+      projectId,
+      name
+    ])
+  }
+  writeFlag('locationsMigrated', 'true')
 }
 
 function ensureColumn(table: string, column: string, definition: string): void {
@@ -118,7 +176,19 @@ function mapEmployee(r: Record<string, unknown>): Employee {
     firstName: String(r.firstName ?? ''),
     lastName: String(r.lastName ?? ''),
     hourlyRate: Number(r.hourlyRate ?? 0),
+    lodgingRate: Number(r.lodgingRate ?? 0),
     isDriverDefault: toBool(r.isDriverDefault),
+    active: toBool(r.active),
+    note: String(r.note ?? ''),
+    createdAt: String(r.createdAt ?? '')
+  }
+}
+
+function mapProject(r: Record<string, unknown>): Project {
+  return {
+    id: Number(r.id),
+    name: String(r.name ?? ''),
+    clientRate: Number(r.clientRate ?? 0),
     active: toBool(r.active),
     note: String(r.note ?? ''),
     createdAt: String(r.createdAt ?? '')
@@ -129,9 +199,11 @@ function mapEntry(r: Record<string, unknown>): WorkEntry {
   return {
     id: Number(r.id),
     employeeId: Number(r.employeeId),
+    projectId: Number(r.projectId ?? 0),
     workDate: String(r.workDate ?? ''),
     hours: Number(r.hours ?? 0),
     hourlyRate: Number(r.hourlyRate ?? 0),
+    lodging: Number(r.lodging ?? 0),
     isDriver: toBool(r.isDriver),
     advance: Number(r.advance ?? 0),
     location: String(r.location ?? ''),
@@ -150,12 +222,13 @@ export function listEmployees(includeInactive = true): Employee[] {
 
 export function createEmployee(input: EmployeeInput): Employee {
   db.run(
-    `INSERT INTO employees (firstName, lastName, hourlyRate, isDriverDefault, active, note, createdAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO employees (firstName, lastName, hourlyRate, lodgingRate, isDriverDefault, active, note, createdAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       input.firstName,
       input.lastName,
       input.hourlyRate,
+      input.lodgingRate ?? 0,
       input.isDriverDefault ? 1 : 0,
       input.active ? 1 : 0,
       input.note ?? '',
@@ -169,11 +242,12 @@ export function createEmployee(input: EmployeeInput): Employee {
 
 export function updateEmployee(id: number, input: EmployeeInput): Employee {
   db.run(
-    `UPDATE employees SET firstName=?, lastName=?, hourlyRate=?, isDriverDefault=?, active=?, note=? WHERE id=?`,
+    `UPDATE employees SET firstName=?, lastName=?, hourlyRate=?, lodgingRate=?, isDriverDefault=?, active=?, note=? WHERE id=?`,
     [
       input.firstName,
       input.lastName,
       input.hourlyRate,
+      input.lodgingRate ?? 0,
       input.isDriverDefault ? 1 : 0,
       input.active ? 1 : 0,
       input.note ?? '',
@@ -187,6 +261,51 @@ export function updateEmployee(id: number, input: EmployeeInput): Employee {
 export function deleteEmployee(id: number): void {
   db.run('DELETE FROM work_entries WHERE employeeId = ?', [id])
   db.run('DELETE FROM employees WHERE id = ?', [id])
+  persist()
+}
+
+// ---------- Projects ----------
+
+export function listProjects(): Project[] {
+  return query<Record<string, unknown>>(
+    'SELECT * FROM projects ORDER BY active DESC, name'
+  ).map(mapProject)
+}
+
+export function createProject(input: ProjectInput): Project {
+  db.run(
+    `INSERT INTO projects (name, clientRate, active, note, createdAt) VALUES (?, ?, ?, ?, ?)`,
+    [
+      input.name.trim(),
+      input.clientRate,
+      input.active ? 1 : 0,
+      input.note ?? '',
+      new Date().toISOString()
+    ]
+  )
+  const id = lastInsertId()
+  persist()
+  return listProjects().find((p) => p.id === id)!
+}
+
+export function updateProject(id: number, input: ProjectInput): Project {
+  db.run(`UPDATE projects SET name=?, clientRate=?, active=?, note=? WHERE id=?`, [
+    input.name.trim(),
+    input.clientRate,
+    input.active ? 1 : 0,
+    input.note ?? '',
+    id
+  ])
+  // Nazwa projektu jest kopiowana do wpisow, zeby raporty po miejscach dalej dzialaly.
+  db.run('UPDATE work_entries SET location=? WHERE projectId=?', [input.name.trim(), id])
+  persist()
+  return listProjects().find((p) => p.id === id)!
+}
+
+/** Usuwa projekt; wpisy zostaja, ale traca powiazanie ze stawka klienta. */
+export function deleteProject(id: number): void {
+  db.run('UPDATE work_entries SET projectId = 0 WHERE projectId = ?', [id])
+  db.run('DELETE FROM projects WHERE id = ?', [id])
   persist()
 }
 
@@ -205,13 +324,15 @@ export function listEntriesByRange(from: string, to: string, employeeId?: number
 
 function insertEntryRow(input: WorkEntryInput): void {
   db.run(
-    `INSERT INTO work_entries (employeeId, workDate, hours, hourlyRate, isDriver, advance, location, note)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO work_entries (employeeId, projectId, workDate, hours, hourlyRate, lodging, isDriver, advance, location, note)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       input.employeeId,
+      input.projectId ?? 0,
       input.workDate,
       input.hours,
       input.hourlyRate,
+      input.lodging ?? 0,
       input.isDriver ? 1 : 0,
       input.advance,
       input.location,
@@ -252,12 +373,14 @@ export function createEntriesRange(
 
 export function updateEntry(id: number, input: WorkEntryInput): WorkEntry {
   db.run(
-    `UPDATE work_entries SET employeeId=?, workDate=?, hours=?, hourlyRate=?, isDriver=?, advance=?, location=?, note=? WHERE id=?`,
+    `UPDATE work_entries SET employeeId=?, projectId=?, workDate=?, hours=?, hourlyRate=?, lodging=?, isDriver=?, advance=?, location=?, note=? WHERE id=?`,
     [
       input.employeeId,
+      input.projectId ?? 0,
       input.workDate,
       input.hours,
       input.hourlyRate,
+      input.lodging ?? 0,
       input.isDriver ? 1 : 0,
       input.advance,
       input.location,

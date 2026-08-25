@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, dialog, BrowserWindow } from 'electron'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import { initDb } from './db'
@@ -48,15 +48,38 @@ function createWindow(): void {
   }
 }
 
-app.whenReady().then(async () => {
-  await initDb()
-  registerIpc()
-  createWindow()
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+// Druga kopia programu pisalaby do tej samej bazy i nadpisywala zmiany -
+// dlatego zamiast nowego okna aktywujemy to, ktore juz dziala.
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    const [win] = BrowserWindow.getAllWindows()
+    if (win) {
+      if (win.isMinimized()) win.restore()
+      win.focus()
+    }
   })
-})
+
+  app.whenReady().then(async () => {
+    try {
+      await initDb()
+    } catch (err) {
+      dialog.showErrorBox(
+        'Nie udało się otworzyć bazy danych',
+        'Program nie może uruchomić się poprawnie.\n\nSzczegóły: ' + String(err)
+      )
+      app.quit()
+      return
+    }
+    registerIpc()
+    createWindow()
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

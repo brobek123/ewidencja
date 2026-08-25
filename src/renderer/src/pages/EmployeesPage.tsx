@@ -8,6 +8,7 @@ const emptyForm: EmployeeInput = {
   firstName: '',
   lastName: '',
   hourlyRate: 0,
+  lodgingRate: 0,
   isDriverDefault: false,
   active: true,
   note: ''
@@ -32,6 +33,7 @@ export function EmployeesPage(): JSX.Element {
       firstName: e.firstName,
       lastName: e.lastName,
       hourlyRate: e.hourlyRate,
+      lodgingRate: e.lodgingRate,
       isDriverDefault: e.isDriverDefault,
       active: e.active,
       note: e.note
@@ -82,6 +84,7 @@ export function EmployeesPage(): JSX.Element {
             <tr className="bg-brand-700">
               <th className="th !text-sm">Pracownik</th>
               <th className="th !text-sm">Stawka</th>
+              <th className="th !text-sm">Nocleg</th>
               <th className="th !text-sm">Kierowca</th>
               <th className="th !text-sm text-right">Akcje</th>
             </tr>
@@ -89,7 +92,7 @@ export function EmployeesPage(): JSX.Element {
           <tbody>
             {employees.length === 0 && (
               <tr>
-                <td className="td text-slate-400" colSpan={4}>
+                <td className="td text-slate-400" colSpan={5}>
                   Brak pracowników. Kliknij „Dodaj pracownika”.
                 </td>
               </tr>
@@ -101,6 +104,9 @@ export function EmployeesPage(): JSX.Element {
                   {!e.active && <span className="ml-2 text-xs text-slate-400">(nieaktywny)</span>}
                 </td>
                 <td className="td !text-base">{eur(e.hourlyRate)}/h</td>
+                <td className="td !text-base">
+                  {e.lodgingRate > 0 ? `${eur(e.lodgingRate)}/dzień` : '—'}
+                </td>
                 <td className="td !text-base">{e.isDriverDefault ? 'Tak' : 'Nie'}</td>
                 <td className="td text-right">
                   <button className="btn-ghost !py-1 !text-base" onClick={() => openEdit(e)}>
@@ -153,18 +159,36 @@ export function EmployeesPage(): JSX.Element {
               />
             </div>
           </div>
-          <div>
-            <label className="label">Stawka godzinowa (€/h)</label>
-            <input
-              className="input !text-base !py-2.5"
-              type="number"
-              min={0}
-              step={0.5}
-              placeholder="0"
-              value={form.hourlyRate || ''}
-              onFocus={(e) => e.target.select()}
-              onChange={(e) => setForm({ ...form, hourlyRate: Number(e.target.value) })}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="label">Stawka godzinowa (€/h)</label>
+              <input
+                className="input !text-base !py-2.5"
+                type="number"
+                min={0}
+                step={0.5}
+                placeholder="0"
+                value={form.hourlyRate || ''}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setForm({ ...form, hourlyRate: Number(e.target.value) })}
+              />
+            </div>
+            <div>
+              <label className="label">Stawka noclegowa (€/dzień)</label>
+              <input
+                className="input !text-base !py-2.5"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="0"
+                value={form.lodgingRate || ''}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setForm({ ...form, lodgingRate: Number(e.target.value) })}
+              />
+              <p className="mt-1 text-xs text-slate-400">
+                Podpowiedź przy wpisie pracy, gdy zaznaczysz nocleg.
+              </p>
+            </div>
           </div>
           <div>
             <label className="label">Czy zwykle jest kierowcą?</label>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Ewidencja Czasu Pracy – nowe funkcje</title>
+<style>
+  :root {
+    --brand: #215f89;
+    --brand-dark: #19374e;
+    --brand-light: #e8f1f8;
+    --green: #047857;
+    --amber: #b45309;
+    --sky: #0369a1;
+    --slate: #475569;
+    --line: #dbe3ea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 60px;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    color: #1e293b;
+    background: #f1f5f9;
+    line-height: 1.55;
+  }
+  .page { max-width: 900px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+  }
+  header .tag {
+    display: inline-block;
+    background: rgba(255,255,255,.18);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  header h1 { margin: 0 0 8px; font-size: 30px; }
+  header p { margin: 0; opacity: .9; font-size: 15px; }
+
+  section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(15,23,42,.06);
+  }
+  .feature-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    margin-right: 10px;
+  }
+  h2 {
+    display: flex; align-items: center;
+    font-size: 21px; margin: 0 0 6px; color: var(--brand-dark);
+  }
+  .lead { color: var(--slate); margin: 0 0 22px; font-size: 15px; }
+  h3 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--slate); margin: 26px 0 10px;
+  }
+  p { margin: 0 0 12px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 14px; }
+  th {
+    background: var(--brand); color: #fff; text-align: left;
+    padding: 8px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tfoot td { background: #eef2f6 !important; font-weight: 700; }
+  .r { text-align: right; }
+  .c { text-align: center; }
+  .green { color: var(--green); font-weight: 700; }
+  .amber { color: var(--amber); font-weight: 700; }
+  .sky { color: var(--sky); font-weight: 700; }
+  .brandc { color: var(--brand); font-weight: 700; }
+
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .card {
+    flex: 1 1 190px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #fbfdfe;
+  }
+  .card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--slate); }
+  .card .v { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .card .h { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+  ol.steps { margin: 0 0 6px; padding-left: 22px; }
+  ol.steps li { margin-bottom: 8px; }
+
+  .callout {
+    background: var(--brand-light);
+    border-left: 4px solid var(--brand);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 18px 0 4px;
+    font-size: 14px;
+  }
+  .callout strong { color: var(--brand-dark); }
+
+  .mock {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 10px 0 4px;
+  }
+  .mock-head {
+    background: var(--brand);
+    color: #fff;
+    padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600;
+  }
+  .mock-head .sub { font-size: 11px; opacity: .85; font-weight: 400; }
+  .mock-head .big { font-size: 20px; font-weight: 800; }
+  .mock table { margin: 0; }
+  .mock th { background: #eef2f6; color: var(--slate); }
+
+  .nav-demo { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .nav-item {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    background: #fbfdfe;
+    color: var(--slate);
+  }
+  .nav-item.new {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-item .badge {
+    background: #fbbf24; color: #78350f;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 999px; margin-left: 6px;
+    text-transform: uppercase;
+  }
+
+  footer {
+    text-align: center; color: #94a3b8; font-size: 12px; margin-top: 30px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    section, header { box-shadow: none; break-inside: avoid; }
+    header { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="tag">Ewidencja Czasu Pracy &middot; aktualizacja</div>
+    <h1>Dwa nowe rozliczenia: projekty i noclegi</h1>
+    <p>Program liczy teraz nie tylko koszt pracowników, ale też kwotę do zafakturowania klientowi oraz noclegi dzień po dniu.</p>
+  </header>
+
+  <section>
+    <h3 style="margin-top:0">Gdzie to znajdę</h3>
+    <div class="nav-demo">
+      <div class="nav-item">🗓️ Praca</div>
+      <div class="nav-item">💶 Ile wydałem</div>
+      <div class="nav-item new">🏗️ Projekty <span class="badge">nowe</span></div>
+      <div class="nav-item">📍 Miejsca</div>
+      <div class="nav-item">👷 Pracownicy</div>
+    </div>
+    <p style="margin-top:14px; color:var(--slate); font-size:14px">
+      Doszła jedna nowa zakładka <strong>Projekty</strong>. Noclegi widać w zakładce
+      <strong>Ile wydałem</strong>, a wpisuje się je razem z godzinami w zakładce <strong>Praca</strong>.
+      Wszystko, co działało do tej pory, zostaje bez zmian.
+    </p>
+  </section>
+
+  <section>
+    <h2><span class="feature-no">1</span> Projekty &ndash; stawka klienta osobno od stawki pracownika</h2>
+    <p class="lead">
+      Każdy projekt (np. budowa w Berlinie) ma teraz własną <strong>stawkę godzinową dla klienta</strong>.
+      Program liczy równolegle dwie kwoty: ile płacisz pracownikom i ile należy się od klienta &ndash; oraz różnicę, czyli zysk.
+    </p>
+
+    <h3>Jak to działa &ndash; 3 kroki</h3>
+    <ol class="steps">
+      <li>W zakładce <strong>Projekty</strong> dodajesz projekt i wpisujesz <strong>stawkę klienta (€/h)</strong>, np. Berlin &ndash; 15 €/h.</li>
+      <li>Przy dodawaniu pracy wybierasz <strong>projekt</strong> z listy (możesz też utworzyć nowy od razu w tym okienku).</li>
+      <li>Program sam liczy: godziny × stawka klienta = <strong>kwota do faktury</strong>, a osobno godziny × stawka pracownika = <strong>koszt</strong>.</li>
+    </ol>
+
+    <h3>Przykład: dwie stawki na tym samym wpisie</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Pracownik</th>
+          <th class="r">Godziny</th>
+          <th class="r">Stawka pracownika</th>
+          <th class="r">Koszt (wypłata)</th>
+          <th class="r">Stawka klienta</th>
+          <th class="r">Dla klienta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Jan Kowalski</td>
+          <td class="r">8,00</td>
+          <td class="r">10,00 €</td>
+          <td class="r brandc">80,00 €</td>
+          <td class="r">15,00 €</td>
+          <td class="r green">120,00 €</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Zysk z tego dnia</td>
+          <td class="r green">40,00 €</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <h3>Tak wygląda panel projektu w programie</h3>
+    <div class="mock">
+      <div class="mock-head">
+        <div>
+          🏗️ Berlin &ndash; hala magazynowa
+          <div class="sub">Stawka klienta: 15,00 €/h &middot; 64,00 godz.</div>
+        </div>
+        <div class="big">960,00 €</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Pracownik</th>
+            <th class="r">Godziny</th>
+            <th class="r">Koszt (wypłata)</th>
+            <th class="r">Noclegi</th>
+            <th class="r">Dla klienta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Jan Kowalski</td><td class="r">32,00</td><td class="r">320,00 €</td><td class="r amber">75,00 €</td><td class="r green">480,00 €</td></tr>
+          <tr><td>Adam Nowak</td><td class="r">24,00</td><td class="r">264,00 €</td><td class="r amber">50,00 €</td><td class="r green">360,00 €</td></tr>
+          <tr><td>Piotr Wiśniewski</td><td class="r">8,00</td><td class="r">80,00 €</td><td class="r">&mdash;</td><td class="r green">120,00 €</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>Razem &ndash; Berlin</td><td class="r">64,00</td><td class="r">664,00 €</td><td class="r amber">125,00 €</td><td class="r green">960,00 €</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="k">Do zafakturowania klientowi</div>
+        <div class="v green">960,00 €</div>
+        <div class="h">64,00 godz. × 15 €/h</div>
+      </div>
+      <div class="card">
+        <div class="k">Koszt pracowników</div>
+        <div class="v brandc">789,00 €</div>
+        <div class="h">wynagrodzenia + noclegi</div>
+      </div>
+      <div class="card">
+        <div class="k">Zysk (marża)</div>
+        <div class="v green">171,00 €</div>
+        <div class="h">klient − pracownicy</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Wybór okresu jak wszędzie:</strong> dzień, tydzień, miesiąc albo dowolny zakres dat
+      (&bdquo;od&ndash;do&rdquo;). Panel przelicza się od razu po zmianie okresu.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="feature-no">2</span> Noclegi &ndash; tabela dzień po dniu przy każdym pracowniku</h2>
+    <p class="lead">
+      Nocleg to koszt liczony <strong>za dzień</strong>, niezależnie od liczby godzin. Program prowadzi dla każdego
+      pracownika osobną tabelę: która data, jaki projekt i jaka stawka noclegowa &ndash; wraz z sumą za okres.
+    </p>
+
+    <h3>Jak to działa</h3>
+    <ol class="steps">
+      <li>Przy pracowniku ustawiasz <strong>domyślną stawkę noclegową</strong> (np. 25 € / dzień) &ndash; program sam ją podpowie.</li>
+      <li>Dodając pracę klikasz <strong>&bdquo;Tak, nocleg&rdquo;</strong>. Kwotę możesz w każdej chwili zmienić dla danego dnia.</li>
+      <li>Przy wpisie na <strong>zakres dni</strong> nocleg dolicza się automatycznie do każdego dnia z zakresu.</li>
+    </ol>
+
+    <h3>Tak wygląda tabela noclegów</h3>
+    <div class="mock">
+      <div class="mock-head" style="background:#eef2f6; color:#1e293b">
+        <div>Jan Kowalski</div>
+        <div style="font-size:13px">3 noclegi &middot; <span class="sky">75,00 €</span></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Data</th><th>Projekt</th><th class="r">Stawka</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>08.07.2026</td><td>Berlin &ndash; hala magazynowa</td><td class="r sky">25,00 €</td></tr>
+          <tr><td>09.07.2026</td><td>Berlin &ndash; hala magazynowa</td><td class="r sky">25,00 €</td></tr>
+          <tr><td>10.07.2026</td><td>Berlin &ndash; hala magazynowa</td><td class="r sky">25,00 €</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">Razem noclegi &ndash; Jan Kowalski</td><td class="r sky">75,00 €</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <h3>Noclegi w podsumowaniu &bdquo;Ile wydałem&rdquo;</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Pracownik</th>
+          <th class="r">Godziny</th>
+          <th class="r">Kwota</th>
+          <th class="r">Zaliczka</th>
+          <th class="r">Noclegi</th>
+          <th class="r">Do wypłaty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Jan Kowalski</td><td class="r">32,00</td><td class="r">320,00 €</td><td class="r amber">100,00 €</td><td class="r sky">75,00 €</td><td class="r"><strong>295,00 €</strong></td></tr>
+        <tr><td>Adam Nowak</td><td class="r">24,00</td><td class="r">264,00 €</td><td class="r">&mdash;</td><td class="r sky">50,00 €</td><td class="r"><strong>314,00 €</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px; color:var(--slate); margin-top:10px">
+      &bdquo;Do wypłaty&rdquo; = kwota za godziny − zaliczka + noclegi. Każdy składnik jest widoczny w osobnej
+      kolumnie, więc od razu wiadomo, skąd wynika końcowa suma.
+    </p>
+  </section>
+
+  <section>
+    <h3 style="margin-top:0">Raporty PDF i Excel</h3>
+    <p>Pliki eksportu zawierają teraz dodatkowo:</p>
+    <table>
+      <thead>
+        <tr><th>Co nowego w raporcie</th><th>PDF</th><th>Excel</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Rozliczenie projektów: stawka klienta, kwota do faktury, koszt, zysk</td><td class="c">✓</td><td class="c">✓ (osobny arkusz)</td></tr>
+        <tr><td>Noclegi dzień po dniu z sumą na pracownika</td><td class="c">✓</td><td class="c">✓ (osobny arkusz)</td></tr>
+        <tr><td>Kolumna &bdquo;Noclegi&rdquo; w podsumowaniu pracowników</td><td class="c">✓</td><td class="c">✓</td></tr>
+        <tr><td>Kolumny &bdquo;Nocleg&rdquo;, &bdquo;Projekt&rdquo;, &bdquo;Dla klienta&rdquo; przy każdym wpisie</td><td class="c">✓</td><td class="c">✓</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Dotychczasowe dane są bezpieczne.</strong> Wpisy z poprzednich miesięcy zostają nietknięte &ndash;
+      dotychczasowe miejsca pracy zamieniły się automatycznie w projekty. Wystarczy uzupełnić przy nich
+      stawkę klienta, żeby program policzył kwoty do faktury także za przeszłe okresy.
+    </div>
+  </section>
+
+  <footer>
+    Ewidencja Czasu Pracy &middot; aplikacja działa lokalnie na komputerze, bez internetu &middot; wersje na Windows i macOS
+  </footer>
+
+</div>
+</body>
+</html>

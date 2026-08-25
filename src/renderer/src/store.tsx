@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import type { Employee } from '@shared/types'
+import type { Employee, Project } from '@shared/types'
 
 interface Toast {
   id: number
@@ -9,9 +9,11 @@ interface Toast {
 
 interface AppData {
   employees: Employee[]
+  projects: Project[]
   locations: string[]
   loading: boolean
   reloadEmployees: () => Promise<void>
+  reloadProjects: () => Promise<void>
   reloadLocations: () => Promise<void>
   toast: (message: string, type?: Toast['type']) => void
 }
@@ -26,6 +28,7 @@ export function useApp(): AppData {
 
 export function AppProvider({ children }: { children: React.ReactNode }): JSX.Element {
   const [employees, setEmployees] = useState<Employee[]>([])
+  const [projects, setProjects] = useState<Project[]>([])
   const [locations, setLocations] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -39,20 +42,32 @@ export function AppProvider({ children }: { children: React.ReactNode }): JSX.El
   const reloadEmployees = useCallback(async () => {
     setEmployees(await window.api.employees.list())
   }, [])
+  const reloadProjects = useCallback(async () => {
+    setProjects(await window.api.projects.list())
+  }, [])
   const reloadLocations = useCallback(async () => {
     setLocations(await window.api.locations.list())
   }, [])
 
   useEffect(() => {
     ;(async () => {
-      await Promise.all([reloadEmployees(), reloadLocations()])
+      await Promise.all([reloadEmployees(), reloadProjects(), reloadLocations()])
       setLoading(false)
     })()
-  }, [reloadEmployees, reloadLocations])
+  }, [reloadEmployees, reloadProjects, reloadLocations])
 
   return (
     <Ctx.Provider
-      value={{ employees, locations, loading, reloadEmployees, reloadLocations, toast }}
+      value={{
+        employees,
+        projects,
+        locations,
+        loading,
+        reloadEmployees,
+        reloadProjects,
+        reloadLocations,
+        toast
+      }}
     >
       {children}
       <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
