@@ -94,7 +94,8 @@ export function buildReport(range: RangeQuery): ReportResult {
     emp.lodging += r.lodging
     if (r.lodging > 0) emp.lodgingNights += 1
     if (r.isDriver) emp.driverDays += 1
-    emp.toPay = emp.gross - emp.advance + emp.lodging
+    // Hotel oplaca zleceniodawca, wiec nocleg jest potraceniem z wyplaty - jak zaliczka.
+    emp.toPay = emp.gross - emp.advance - emp.lodging
     empMap.set(r.employeeId, emp)
 
     // noclegi dzien po dniu
@@ -177,9 +178,10 @@ export function buildReport(range: RangeQuery): ReportResult {
     totalAdvance: round2(totalAdvance),
     totalLodging: round2(totalLodging),
     totalClientAmount: round2(totalClientAmount),
-    margin: round2(totalClientAmount - totalGross - totalLodging),
+    // Koszt zleceniodawcy to samo wynagrodzenie: noclegi wracaja jako potracenie z wyplaty.
+    margin: round2(totalClientAmount - totalGross),
     totalDriverBonus: 0,
-    toPay: round2(totalGross - totalAdvance + totalLodging),
+    toPay: round2(totalGross - totalAdvance - totalLodging),
     daysWorked: days.size,
     driverDays,
     lodgingNights,
@@ -215,7 +217,7 @@ export function buildReport(range: RangeQuery): ReportResult {
         clientAmount: round2(p.clientAmount),
         cost: round2(p.cost),
         lodging: round2(p.lodging),
-        margin: round2(p.clientAmount - p.cost - p.lodging),
+        margin: round2(p.clientAmount - p.cost),
         employees: p.employees
           .map((e) => ({
             ...e,

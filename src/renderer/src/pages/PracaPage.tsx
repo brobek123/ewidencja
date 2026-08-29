@@ -154,8 +154,8 @@ export function PracaPage(): JSX.Element {
                 <th className="th !text-sm text-right">Godziny</th>
                 <th className="th !text-sm text-right">Stawka</th>
                 <th className="th !text-sm text-right">Kwota</th>
-                <th className="th !text-sm text-right">Zaliczka</th>
-                <th className="th !text-sm text-right">Nocleg</th>
+                <th className="th !text-sm text-right">Zaliczka −</th>
+                <th className="th !text-sm text-right">Nocleg −</th>
                 <th className="th !text-sm">Kierowca</th>
                 <th className="th !text-sm">Projekt / miejsce</th>
                 <th className="th !text-sm text-right">Akcje</th>

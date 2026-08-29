@@ -184,6 +184,9 @@ export function EntryModal({
   const multiplier = daysCount > 0 ? daysCount : 1
   const previewGross = computeGross(form) * multiplier
   const previewLodging = (form.lodging || 0) * multiplier
+  const previewAdvance = (form.advance || 0) * multiplier
+  // Hotel oplaca zleceniodawca, wiec nocleg i zaliczka pomniejszaja wyplate
+  const previewToPay = previewGross - previewAdvance - previewLodging
   const clientRate =
     projectChoice === NEW_PROJECT
       ? newProjectRate
@@ -422,6 +425,9 @@ export function EntryModal({
                 onFocus={(e) => e.target.select()}
                 onChange={(e) => setForm({ ...form, lodging: Number(e.target.value) })}
               />
+              <p className="mt-1 text-xs text-slate-400">
+                Hotel opłacasz Ty, a ta kwota zostanie potrącona z wypłaty pracownika.
+              </p>
             </div>
           )}
         </div>
@@ -481,11 +487,25 @@ export function EntryModal({
           </span>
           <span className="text-2xl font-bold text-brand-700">{eur(previewGross)}</span>
         </div>
-        {previewLodging > 0 && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-500">Noclegi:</span>
-            <span className="font-semibold text-amber-600">{eur(previewLodging)}</span>
-          </div>
+        {(previewLodging > 0 || previewAdvance > 0) && (
+          <>
+            {previewAdvance > 0 && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500">Zaliczka (potrącona):</span>
+                <span className="font-semibold text-amber-600">− {eur(previewAdvance)}</span>
+              </div>
+            )}
+            {previewLodging > 0 && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-slate-500">Nocleg (potrącony):</span>
+                <span className="font-semibold text-sky-700">− {eur(previewLodging)}</span>
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-brand-100 pt-2 text-sm">
+              <span className="font-medium text-slate-600">Pracownik dostanie na rękę:</span>
+              <span className="text-lg font-bold text-brand-700">{eur(previewToPay)}</span>
+            </div>
+          </>
         )}
         {clientRate > 0 && (
           <div className="flex items-center justify-between border-t border-brand-100 pt-2 text-sm">

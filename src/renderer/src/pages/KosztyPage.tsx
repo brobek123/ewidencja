@@ -129,11 +129,10 @@ export function KosztyPage(): JSX.Element {
         acc.hours += e.hours
         acc.advance += e.advance
         acc.lodging += e.lodging
-        acc.spent += e.gross + e.lodging
         acc.toPay += e.toPay
         return acc
       },
-      { gross: 0, hours: 0, advance: 0, lodging: 0, spent: 0, toPay: 0 }
+      { gross: 0, hours: 0, advance: 0, lodging: 0, toPay: 0 }
     )
   }, [selectedRows])
 
@@ -288,21 +287,23 @@ export function KosztyPage(): JSX.Element {
             <div className="text-sm uppercase tracking-wide text-brand-100">
               Razem wydane ({plural(selected.size, 'pracownik', 'pracowników', 'pracowników')})
             </div>
-            <div key={totals.spent} className="animate-pop-in mt-1 text-5xl font-extrabold">
-              {eur(totals.spent)}
+            <div key={totals.gross} className="animate-pop-in mt-1 text-5xl font-extrabold">
+              {eur(totals.gross)}
             </div>
             <div className="mt-3 flex flex-wrap gap-6 text-sm text-brand-50">
               <span>Godziny: {fmtHours(totals.hours)}</span>
-              <span>Praca: {eur(totals.gross)}</span>
-              <span>Noclegi: {eur(totals.lodging)}</span>
               <span>Zaliczki: {eur(totals.advance)}</span>
+              <span>Noclegi: {eur(totals.lodging)}</span>
               <span>Do wypłaty: {eur(totals.toPay)}</span>
+            </div>
+            <div className="mt-1 text-xs text-brand-100">
+              Do wypłaty = zarobek − zaliczki − noclegi
             </div>
           </div>
 
           <div className="card mb-5 p-5">
             <h2 className="mb-1 font-semibold text-slate-700">Wydatki na pracownika</h2>
-            <p className="mb-4 text-xs text-slate-400">Praca + noclegi w wybranym okresie</p>
+            <p className="mb-4 text-xs text-slate-400">Zarobek za pracę w wybranym okresie</p>
             {selectedRows.length === 0 ? (
               <div className="text-sm text-slate-400">
                 Zaznacz pracowników, aby zobaczyć słupki wydatków.
@@ -311,7 +312,7 @@ export function KosztyPage(): JSX.Element {
               <div className="flex items-end gap-5 overflow-x-auto pb-1">
                 <BarColumn
                   label="Razem"
-                  value={eur(totals.spent)}
+                  value={eur(totals.gross)}
                   heightPct={100}
                   highlight
                 />
@@ -319,10 +320,8 @@ export function KosztyPage(): JSX.Element {
                   <BarColumn
                     key={e.employeeId}
                     label={e.employeeName}
-                    value={eur(e.gross + e.lodging)}
-                    heightPct={
-                      totals.spent > 0 ? ((e.gross + e.lodging) / totals.spent) * 100 : 0
-                    }
+                    value={eur(e.gross)}
+                    heightPct={totals.gross > 0 ? (e.gross / totals.gross) * 100 : 0}
                     active={openEmployee === e.employeeId}
                     onClick={() => toggleDetails(e.employeeId)}
                   />
@@ -336,7 +335,8 @@ export function KosztyPage(): JSX.Element {
               <div>
                 <h2 className="font-semibold text-slate-700">Rozbicie na pracowników</h2>
                 <p className="text-xs text-slate-400">
-                  Kliknij pracownika, aby zobaczyć każdy dzień osobno
+                  Zaliczki i noclegi są odejmowane od wypłaty · kliknij pracownika, aby zobaczyć
+                  każdy dzień osobno
                 </p>
               </div>
               <div className="flex gap-2">
@@ -361,10 +361,10 @@ export function KosztyPage(): JSX.Element {
                     Kwota
                   </th>
                   <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-slate-500">
-                    Zaliczka
+                    Zaliczka −
                   </th>
                   <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-slate-500">
-                    Noclegi
+                    Noclegi −
                   </th>
                   <th className="px-4 py-2 text-right text-xs font-semibold uppercase text-slate-500">
                     Do wypłaty
@@ -434,7 +434,12 @@ export function KosztyPage(): JSX.Element {
 
           <div className="card mt-5 overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-              <h2 className="font-semibold text-slate-700">Noclegi dzień po dniu</h2>
+              <div>
+                <h2 className="font-semibold text-slate-700">Noclegi dzień po dniu</h2>
+                <p className="text-xs text-slate-400">
+                  Hotele opłaca zleceniodawca, kwoty są potrącane z wypłaty pracownika
+                </p>
+              </div>
               <span className="text-sm font-semibold text-sky-700">
                 Razem: {eur(totals.lodging)}
               </span>
@@ -464,7 +469,7 @@ export function KosztyPage(): JSX.Element {
                             Projekt
                           </th>
                           <th className="px-5 py-1.5 text-right text-xs font-semibold uppercase text-slate-400">
-                            Stawka
+                            Potrącenie
                           </th>
                         </tr>
                       </thead>

@@ -186,7 +186,7 @@ export function EmployeesPage(): JSX.Element {
                 onChange={(e) => setForm({ ...form, lodgingRate: Number(e.target.value) })}
               />
               <p className="mt-1 text-xs text-slate-400">
-                Podpowiedź przy wpisie pracy, gdy zaznaczysz nocleg.
+                Kwota potrącana z wypłaty za każdy dzień z noclegiem.
               </p>
             </div>
           </div>

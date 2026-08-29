@@ -249,7 +249,7 @@
             <th>Pracownik</th>
             <th class="r">Godziny</th>
             <th class="r">Koszt (wypłata)</th>
-            <th class="r">Noclegi</th>
+            <th class="r">Noclegi &minus;</th>
             <th class="r">Dla klienta</th>
           </tr>
         </thead>
@@ -272,12 +272,12 @@
       </div>
       <div class="card">
         <div class="k">Koszt pracowników</div>
-        <div class="v brandc">789,00 €</div>
-        <div class="h">wynagrodzenia + noclegi</div>
+        <div class="v brandc">664,00 €</div>
+        <div class="h">wynagrodzenia (noclegi potrącone z wypłat)</div>
       </div>
       <div class="card">
         <div class="k">Zysk (marża)</div>
-        <div class="v green">171,00 €</div>
+        <div class="v green">296,00 €</div>
         <div class="h">klient − pracownicy</div>
       </div>
     </div>
@@ -291,8 +291,9 @@
   <section>
     <h2><span class="feature-no">2</span> Noclegi &ndash; tabela dzień po dniu przy każdym pracowniku</h2>
     <p class="lead">
-      Nocleg to koszt liczony <strong>za dzień</strong>, niezależnie od liczby godzin. Program prowadzi dla każdego
-      pracownika osobną tabelę: która data, jaki projekt i jaka stawka noclegowa &ndash; wraz z sumą za okres.
+      Hotele opłaca zleceniodawca, a koszt jest <strong>potrącany z wypłaty pracownika</strong> &ndash; dokładnie tak
+      jak zaliczka. Nocleg liczy się <strong>za dzień</strong>, niezależnie od liczby godzin. Program prowadzi dla
+      każdego pracownika osobną tabelę: która data, jaki projekt i jaka kwota &ndash; wraz z sumą za okres.
     </p>
 
     <h3>Jak to działa</h3>
@@ -310,7 +311,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>Data</th><th>Projekt</th><th class="r">Stawka</th></tr>
+          <tr><th>Data</th><th>Projekt</th><th class="r">Potrącenie</th></tr>
         </thead>
         <tbody>
           <tr><td>08.07.2026</td><td>Berlin &ndash; hala magazynowa</td><td class="r sky">25,00 €</td></tr>
@@ -330,19 +331,20 @@
           <th>Pracownik</th>
           <th class="r">Godziny</th>
           <th class="r">Kwota</th>
-          <th class="r">Zaliczka</th>
-          <th class="r">Noclegi</th>
+          <th class="r">Zaliczka &minus;</th>
+          <th class="r">Noclegi &minus;</th>
           <th class="r">Do wypłaty</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>Jan Kowalski</td><td class="r">32,00</td><td class="r">320,00 €</td><td class="r amber">100,00 €</td><td class="r sky">75,00 €</td><td class="r"><strong>295,00 €</strong></td></tr>
-        <tr><td>Adam Nowak</td><td class="r">24,00</td><td class="r">264,00 €</td><td class="r">&mdash;</td><td class="r sky">50,00 €</td><td class="r"><strong>314,00 €</strong></td></tr>
+        <tr><td>Jan Kowalski</td><td class="r">32,00</td><td class="r">320,00 €</td><td class="r amber">100,00 €</td><td class="r sky">75,00 €</td><td class="r"><strong>145,00 €</strong></td></tr>
+        <tr><td>Adam Nowak</td><td class="r">24,00</td><td class="r">264,00 €</td><td class="r">&mdash;</td><td class="r sky">50,00 €</td><td class="r"><strong>214,00 €</strong></td></tr>
       </tbody>
     </table>
     <p style="font-size:13px; color:var(--slate); margin-top:10px">
-      &bdquo;Do wypłaty&rdquo; = kwota za godziny − zaliczka + noclegi. Każdy składnik jest widoczny w osobnej
-      kolumnie, więc od razu wiadomo, skąd wynika końcowa suma.
+      &bdquo;Do wypłaty&rdquo; = kwota za godziny &minus; zaliczka &minus; noclegi. Każdy składnik jest widoczny
+      w osobnej kolumnie, więc od razu wiadomo, skąd wynika końcowa suma. Przykład: Jan zarobił 320 €, pobrał
+      100 € zaliczki i przenocował 3 dni po 25 € &ndash; na rękę dostaje 145 €.
     </p>
   </section>
 

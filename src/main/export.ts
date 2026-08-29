@@ -75,10 +75,9 @@ export async function exportXlsx(range: RangeQuery): Promise<ExportResult> {
   const t = report.totals
   addKeyVal(s, 'Razem godzin', t.totalHours, HRS)
   addKeyVal(s, 'Razem brutto', t.totalGross, EUR)
-  addKeyVal(s, 'Razem zaliczki', t.totalAdvance, EUR)
-  addKeyVal(s, 'Razem noclegi', t.totalLodging, EUR)
-  addKeyVal(s, 'Razem wydane (praca + noclegi)', t.totalGross + t.totalLodging, EUR)
-  addKeyVal(s, 'Do wyp\u0142aty', t.toPay, EUR)
+  addKeyVal(s, 'Razem zaliczki (potr\u0105cone)', t.totalAdvance, EUR)
+  addKeyVal(s, 'Razem noclegi (potr\u0105cone)', t.totalLodging, EUR)
+  addKeyVal(s, 'Do wyp\u0142aty (brutto - zaliczki - noclegi)', t.toPay, EUR)
   addKeyVal(s, 'Do zafakturowania klientowi', t.totalClientAmount, EUR)
   addKeyVal(s, 'Zysk (mar\u017ca)', t.margin, EUR)
   addKeyVal(s, 'Dni z wpisem', t.daysWorked)
@@ -91,8 +90,8 @@ export async function exportXlsx(range: RangeQuery): Promise<ExportResult> {
     'Pracownik',
     'Godziny',
     'Brutto',
-    'Zaliczka',
-    'Noclegi',
+    'Zaliczka (-)',
+    'Noclegi (-)',
     'Do wyp\u0142aty'
   ])
   styleHeader(empHead)
@@ -136,7 +135,7 @@ export async function exportXlsx(range: RangeQuery): Promise<ExportResult> {
       pr.clientRate,
       pr.hours,
       pr.clientAmount,
-      pr.cost + pr.lodging,
+      pr.cost,
       pr.margin
     ])
     row.getCell(2).numFmt = EUR
@@ -154,8 +153,9 @@ export async function exportXlsx(range: RangeQuery): Promise<ExportResult> {
   n.getColumn('D').width = 12
   n.addRow(['NOCLEGI \u2013 DZIE\u0143 PO DNIU']).font = { bold: true, size: 14 }
   n.addRow([`Zakres: ${range.from} \u2013 ${range.to}`])
+  n.addRow(['Hotele op\u0142aca zleceniodawca, kwoty s\u0105 potr\u0105cane z wyp\u0142aty pracownika.'])
   n.addRow([])
-  const nightHead = n.addRow(['Pracownik', 'Data', 'Projekt', 'Stawka'])
+  const nightHead = n.addRow(['Pracownik', 'Data', 'Projekt', 'Potr\u0105cenie'])
   styleHeader(nightHead)
   for (const emp of report.lodgingByEmployee) {
     for (const night of emp.nights) {
@@ -247,7 +247,7 @@ function buildReportHtml(range: RangeQuery): string {
         <td class="r">${p.clientRate > 0 ? eur(p.clientRate) : '\u2013'}</td>
         <td class="r">${hoursStr(p.hours)}</td>
         <td class="r b">${eur(p.clientAmount)}</td>
-        <td class="r">${eur(p.cost + p.lodging)}</td>
+        <td class="r">${eur(p.cost)}</td>
         <td class="r b">${eur(p.margin)}</td>
       </tr>`
     )
@@ -303,9 +303,8 @@ function buildReportHtml(range: RangeQuery): string {
     <div class="stats">
       <div class="stat"><div class="k">Razem godzin</div><div class="v">${hoursStr(t.totalHours)}</div></div>
       <div class="stat"><div class="k">Razem brutto</div><div class="v">${eur(t.totalGross)}</div></div>
-      <div class="stat"><div class="k">Zaliczki</div><div class="v">${eur(t.totalAdvance)}</div></div>
-      <div class="stat"><div class="k">Noclegi</div><div class="v">${eur(t.totalLodging)}</div></div>
-      <div class="stat"><div class="k">Razem wydane</div><div class="v">${eur(t.totalGross + t.totalLodging)}</div></div>
+      <div class="stat"><div class="k">Zaliczki (potr\u0105cone)</div><div class="v">${eur(t.totalAdvance)}</div></div>
+      <div class="stat"><div class="k">Noclegi (potr\u0105cone)</div><div class="v">${eur(t.totalLodging)}</div></div>
       <div class="stat"><div class="k">Do wyp\u0142aty</div><div class="v">${eur(t.toPay)}</div></div>
       <div class="stat"><div class="k">Dla klienta</div><div class="v">${eur(t.totalClientAmount)}</div></div>
       <div class="stat"><div class="k">Zysk</div><div class="v">${eur(t.margin)}</div></div>
@@ -317,11 +316,12 @@ function buildReportHtml(range: RangeQuery): string {
     <tbody>${projectRows || '<tr><td colspan="6">Brak danych</td></tr>'}</tbody></table>
 
     <h2>Podsumowanie per pracownik</h2>
-    <table><thead><tr><th>Pracownik</th><th class="r">Godziny</th><th class="r">Brutto</th><th class="r">Zaliczka</th><th class="r">Noclegi</th><th class="r">Do wyp\u0142aty</th></tr></thead>
+    <p class="sub">Do wyp\u0142aty = brutto \u2212 zaliczki \u2212 noclegi (hotele op\u0142aca zleceniodawca).</p>
+    <table><thead><tr><th>Pracownik</th><th class="r">Godziny</th><th class="r">Brutto</th><th class="r">Zaliczka \u2212</th><th class="r">Noclegi \u2212</th><th class="r">Do wyp\u0142aty</th></tr></thead>
     <tbody>${empRows || '<tr><td colspan="6">Brak danych</td></tr>'}</tbody></table>
 
     <h2>Noclegi \u2013 dzie\u0144 po dniu</h2>
-    <table><thead><tr><th>Pracownik</th><th>Data</th><th>Projekt</th><th class="r">Stawka</th></tr></thead>
+    <table><thead><tr><th>Pracownik</th><th>Data</th><th>Projekt</th><th class="r">Potr\u0105cenie</th></tr></thead>
     <tbody>${lodgingRows || '<tr><td colspan="4">Brak nocleg\u00f3w</td></tr>'}</tbody></table>
 
     <h2>Podsumowanie per miejsce pracy</h2>

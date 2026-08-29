@@ -188,9 +188,13 @@ export function ProjektyPage(): JSX.Element {
         />
         <SummaryCard
           label="Koszt pracowników"
-          value={eur(totals.cost + totals.lodging)}
+          value={eur(totals.cost)}
           tone="cost"
-          hint={totals.lodging > 0 ? `w tym noclegi ${eur(totals.lodging)}` : 'wynagrodzenia'}
+          hint={
+            totals.lodging > 0
+              ? `noclegi ${eur(totals.lodging)} potrącone z wypłat`
+              : 'wynagrodzenia'
+          }
         />
         <SummaryCard
           label="Zysk (marża)"
@@ -235,11 +239,7 @@ export function ProjektyPage(): JSX.Element {
                 <div className="grid gap-3 border-b border-slate-200 bg-slate-50 p-4 sm:grid-cols-4">
                   <MiniStat label="Godziny" value={fmtHours(p.hours)} />
                   <MiniStat label="Dla klienta" value={eur(p.clientAmount)} tone="client" />
-                  <MiniStat
-                    label="Koszt pracowników"
-                    value={eur(p.cost + p.lodging)}
-                    tone="cost"
-                  />
+                  <MiniStat label="Koszt pracowników" value={eur(p.cost)} tone="cost" />
                   <MiniStat
                     label="Zysk"
                     value={eur(p.margin)}
@@ -266,7 +266,7 @@ export function ProjektyPage(): JSX.Element {
                         Koszt (wypłata)
                       </th>
                       <th className="px-5 py-2 text-right text-xs font-semibold uppercase text-slate-500">
-                        Noclegi
+                        Noclegi −
                       </th>
                       <th className="px-5 py-2 text-right text-xs font-semibold uppercase text-slate-500">
                         Dla klienta
